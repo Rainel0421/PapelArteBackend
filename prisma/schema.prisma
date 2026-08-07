@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDIENTE
+  EN_PROCESO
+  ENTREGADO
+  CANCELADO
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  usuario   String   @unique
+  password  String // hash con bcrypt, nunca texto plano
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  nombre    String
+  telefono  String
+  detalles  String?
+  estado    OrderStatus @default(PENDIENTE)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  total     Decimal?      @db.Decimal(10,2)
+  items     OrderItem[]
+
+  @@index([estado])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id       String @id @default(cuid())
+  servicio String
+  cantidad Int    @default(1)
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId  String
+
+  @@index([orderId])
+}
