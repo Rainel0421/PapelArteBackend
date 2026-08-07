@@ -7,11 +7,14 @@ const orderRoutes = require("./routes/orders.routes");
 
 const app = express();
 
-app.use(
-  cors({
-    origin: process.env.FRONTEND_URL || "*",
-  })
-);
+app.use(cors({
+  origin: [
+    'http://localhost:5173',  // Para desarrollo local (Vite)
+    'https://papelarte.vercel.app' // URL de tu Frontend en Vercel
+  ],
+  credentials: true
+}));
+
 app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
